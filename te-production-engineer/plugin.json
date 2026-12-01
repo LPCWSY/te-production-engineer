@@ -1,0 +1,49 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "te-production-engineer",
+  "version": "0.4.1",
+  "description": "Generate production test plans, station specifications, MySQL DDL, and an Excel data dictionary from engineering inputs. On desktop, optionally publish a revision and an editable process flowchart to an authorized Feishu folder. Pair with the official Lark CLI to review Feishu documents and whiteboards.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Production Test Engineer",
+        "shortDescription": "Production test deliverables",
+        "longDescription": "Generate production test plans, station specifications, MySQL DDL, and an Excel data dictionary from engineering inputs. On desktop, optionally publish a revision and an editable process flowchart to an authorized Feishu folder. Pair with the official Lark CLI to review Feishu documents and whiteboards.",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "Generate the complete production test deliverables using the included synthetic example.",
+          "Trace the requirements through station steps and database fields.",
+          "Review the station flow in my Feishu document using the official Lark CLI."
+        ]
+      },
+      "requires_local_executor": true,
+      "review": {
+        "prompts": [
+          "Generate PLTS, TSS, MySQL DDL and an Excel data dictionary from the bundled synthetic example. Save the files locally.",
+          "Trace the input-current requirement through the station step and its stored measurement.",
+          "With my configured Feishu connection, publish this revision to my authorized folder and return the project page.",
+          "Use the official Lark CLI to check the route and data labels in the Feishu review document I provide."
+        ]
+      },
+      "publication": {
+        "release_notes": "Added official Lark CLI review guidance and a synthetic dual-station example for independent desktop use.",
+        "translations": {
+          "zh-CN": {
+            "subtitle": "产测方案、工站规格与数据定义",
+            "description": "从客户要求和工艺路线生成 PLTS、工站 TSS、MySQL DDL 及 Excel 数据库定义表。可选飞书发布与原生画板，配合官方 Lark CLI 阅读评审稿。"
+          }
+        }
+      }
+    }
+  },
+  "keywords": [
+    "production testing",
+    "test engineering",
+    "PLTS",
+    "TSS",
+    "Feishu"
+  ]
+}

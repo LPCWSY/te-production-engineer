@@ -1,0 +1,21 @@
+{
+  "name": "te-production-engineer",
+  "version": "0.4.1",
+  "description": "Generate production test plans, station specifications, MySQL DDL, and an Excel data dictionary from engineering inputs. On desktop, optionally publish a revision and an editable process flowchart to an authorized Feishu folder. Pair with the official Lark CLI to review Feishu documents and whiteboards.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Production Test Engineer",
+    "shortDescription": "Production test deliverables",
+    "longDescription": "Generate production test plans, station specifications, MySQL DDL, and an Excel data dictionary from engineering inputs. On desktop, optionally publish a revision and an editable process flowchart to an authorized Feishu folder. Pair with the official Lark CLI to review Feishu documents and whiteboards.",
+    "category": "Developer Tools",
+    "capabilities": [],
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png",
+    "defaultPrompt": [
+      "Generate the complete production test deliverables using the included synthetic example.",
+      "Trace the requirements through station steps and database fields.",
+      "Review the station flow in my Feishu document using the official Lark CLI."
+    ]
+  },
+  "requires_local_executor": true
+}

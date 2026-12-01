@@ -1,0 +1,20 @@
+{
+  "name": "production-test-marketplace",
+  "interface": {
+    "displayName": "Production Test Tools"
+  },
+  "plugins": [
+    {
+      "name": "te-production-engineer",
+      "source": {
+        "source": "local",
+        "path": "./te-production-engineer"
+      },
+      "category": "Developer Tools",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      }
+    }
+  ]
+}

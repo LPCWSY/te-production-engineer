@@ -1,0 +1,354 @@
+{
+  "project": {
+    "name": "星砾桌面提示灯（虚构样机）",
+    "revision": "DEMO-B",
+    "scope": "双站首测演示。以下来源、版本、数值、条件及缺口全部为虚构示例，仅用于演练。"
+  },
+  "sources": [
+    {
+      "id": "DEMO_SPEC",
+      "ref": "虚构客户规格《星砾提示灯出厂检验》A §2–3。使用额定 5.00 V 的示例治具，恒亮档上电 3 s 后测量稳态输入电流，允许 42.0–48.0 mA，含边界。版本查询返回值须精确等于 LAMP-A1。按下按键后治具遮光罩内光学探头应在 1 s 内由暗变亮。"
+    },
+    {
+      "id": "DEMO_FLOW",
+      "ref": "虚构工艺卡《双站首测流程》A §1–4。逐件扫码进电流站，电流站 PASS 后才允许进功能站。功能站两项均 PASS 后完成双站首测。任一产品项失败记 FAIL，通讯或仪器异常记 ERROR，两种情况均停止本站、关闭输出并隔离待复判。首测后保留每次尝试，复测授权流程尚未定义。"
+    },
+    {
+      "id": "DEMO_DATA",
+      "ref": "虚构接口说明《星砾首测数据记录约定》A §1–2。两站流程框左上角 S 表示扫描本机 SN 并绑定运行记录；右下角 D 表示记录本站测试数据。两站均保存过站结果、步骤结果和故障码。电流站记录实测电流，功能站记录版本响应、光学探头观察和有效跳变时间。"
+    }
+  ],
+  "dataLegend": [
+    {
+      "code": "S",
+      "meaning": "扫描本机 SN 并绑定运行记录",
+      "corner": "top-left"
+    },
+    {
+      "code": "D",
+      "meaning": "记录本站测试数据",
+      "corner": "bottom-right"
+    }
+  ],
+  "routes": [
+    {
+      "from": "START",
+      "to": "ST_POWER",
+      "condition": "完成逐件扫码，进入电流站首测",
+      "label": "扫码完成",
+      "source": "DEMO_FLOW"
+    },
+    {
+      "from": "ST_POWER",
+      "to": "ST_FUNC",
+      "condition": "电流站结果为 PASS",
+      "label": "PASS",
+      "source": "DEMO_FLOW"
+    },
+    {
+      "from": "ST_FUNC",
+      "to": "END",
+      "condition": "版本与按键两项均 PASS，双站首测完成",
+      "label": "两项均 PASS",
+      "source": "DEMO_FLOW"
+    },
+    {
+      "from": "ST_POWER",
+      "to": "HOLD",
+      "condition": "电流站结果为 FAIL 或 ERROR，隔离待复判",
+      "label": "FAIL / ERROR",
+      "source": "DEMO_FLOW"
+    },
+    {
+      "from": "ST_FUNC",
+      "to": "HOLD",
+      "condition": "功能站结果为 FAIL 或 ERROR，隔离待复判",
+      "label": "FAIL / ERROR",
+      "source": "DEMO_FLOW"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R_CURRENT",
+      "title": "恒亮档输入电流",
+      "criterion": "在 5.00 V 示例治具上，进入恒亮档 3 s 后读取电流，42.0 ≤ I ≤ 48.0 mA。",
+      "sources": [
+        "DEMO_SPEC",
+        "DEMO_FLOW"
+      ]
+    },
+    {
+      "id": "R_VERSION",
+      "title": "固件版本读回",
+      "criterion": "响应文本逐字符等于 LAMP-A1，超时按通讯异常处置。",
+      "sources": [
+        "DEMO_SPEC",
+        "DEMO_FLOW"
+      ]
+    },
+    {
+      "id": "R_SWITCH",
+      "title": "按键点亮",
+      "criterion": "初始灯灭，按下按键后 1 s 内光学探头出现暗到亮的跳变。",
+      "sources": [
+        "DEMO_SPEC",
+        "DEMO_FLOW"
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "ST_POWER",
+      "title": "恒亮电流测试站",
+      "dataMarks": [
+        { "code": "S", "fields": ["test_run.serial_number"], "source": "DEMO_DATA" },
+        {
+          "code": "D",
+          "fields": ["test_run.outcome", "step_result.outcome", "step_result.failure_code", "step_result.measured_ma"],
+          "source": "DEMO_DATA"
+        }
+      ],
+      "purpose": "在规定供电和工作档位下验证产品输入电流。",
+      "equipment": [
+        "5.00 V 供电治具",
+        "带 mA 读数的电流表",
+        "扫码器"
+      ],
+      "entry": "核对机种，逐件扫码绑定本次 run_id，确认供电输出关闭。",
+      "exit": "保存终态与结束时间，关闭输出，合格品流向 ST_FUNC。",
+      "failure": "工艺卡 DEMO_FLOW §1–4：超限记 FAIL/CURRENT_RANGE，仪器无有效读数记 ERROR/METER_IO；关闭输出并隔离。",
+      "steps": [
+        {
+          "id": "MEAS_CURRENT",
+          "requirements": [
+            "R_CURRENT"
+          ],
+          "action": "接入被测件，开启示例 5.00 V 电源并选恒亮档。稳定 3 s 后从电流表采集 mA 读数。",
+          "check": "42.0 ≤ 读数 ≤ 48.0 mA 记 PASS。越界记 FAIL，仪器错误记 ERROR。",
+          "records": [
+            "test_run.run_id",
+            "test_run.serial_number",
+            "test_run.station_id",
+            "test_run.started_at",
+            "test_run.finished_at",
+            "test_run.outcome",
+            "step_result.run_id",
+            "step_result.step_id",
+            "step_result.outcome",
+            "step_result.failure_code",
+            "step_result.measured_ma"
+          ],
+          "recordNote": "保存未取整的仪器读数。示例仪器无读数时 measured_ma 留空并记录 METER_IO。"
+        }
+      ]
+    },
+    {
+      "id": "ST_FUNC",
+      "title": "版本与按键测试站",
+      "dataMarks": [
+        { "code": "S", "fields": ["test_run.serial_number"], "source": "DEMO_DATA" },
+        {
+          "code": "D",
+          "fields": ["test_run.outcome", "step_result.outcome", "step_result.failure_code", "step_result.observed_text", "step_result.elapsed_ms"],
+          "source": "DEMO_DATA"
+        }
+      ],
+      "purpose": "验证软件版本和用户按键的可见响应。",
+      "equipment": [
+        "版本读回治具",
+        "遮光罩及光学开关探头",
+        "按键执行器",
+        "扫码器"
+      ],
+      "entry": "扫描 SN，核实 ST_POWER 最近一次有效放行记录为 PASS，建立新的本站 run_id，上电后查询版本。",
+      "exit": "两项均 PASS 才记录本站 PASS，断电下料。",
+      "failure": "按 DEMO_FLOW，中止余项，保留异常码并隔离。未授权复测时维持待复判。",
+      "steps": [
+        {
+          "id": "READ_VERSION",
+          "requirements": [
+            "R_VERSION"
+          ],
+          "action": "发送站用版本查询，保存返回的标识文本。",
+          "check": "精确匹配 LAMP-A1 时继续；版本不符记 FAIL/VERSION_MISMATCH，通讯异常记 ERROR/COMM_IO。",
+          "records": [
+            "test_run.run_id",
+            "test_run.serial_number",
+            "test_run.station_id",
+            "test_run.started_at",
+            "test_run.finished_at",
+            "test_run.outcome",
+            "step_result.run_id",
+            "step_result.step_id",
+            "step_result.outcome",
+            "step_result.failure_code",
+            "step_result.observed_text"
+          ],
+          "recordNote": "查询失败没有响应时留空。"
+        },
+        {
+          "id": "PRESS_SWITCH",
+          "requirements": [
+            "R_SWITCH"
+          ],
+          "action": "令灯回到熄灭状态，确认探头为暗。开始计时并按下按键，采集探头在 1 s 内的暗到亮跳变。",
+          "check": "窗口内发生跳变记 PASS，否则记 FAIL/NO_LIGHT；探头异常记 ERROR/SENSOR_IO。",
+          "records": [
+            "step_result.run_id",
+            "step_result.step_id",
+            "step_result.observed_text",
+            "step_result.elapsed_ms",
+            "step_result.outcome",
+            "step_result.failure_code",
+            "test_run.outcome",
+            "test_run.finished_at"
+          ],
+          "recordNote": "observed_text 写 DARK_TO_LIGHT 或 NO_TRANSITION。仅有有效跳变时写 elapsed_ms。"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "Q_RETEST",
+      "impact": "示例工艺卡未给出 NG 件复测授权人和最大允许次数；无法据此放行复测品。",
+      "action": "由客户质量负责人确认复判及授权流程后更新 PLTS、站序和放行条件。首测示例照常执行，NG 件进入隔离。"
+    }
+  ],
+  "tables": [
+    {
+      "name": "test_run",
+      "description": "每条记录对应一个 SN 在某站的一次测试尝试。重测使用新 run_id。",
+      "primaryKey": [
+        "run_id"
+      ],
+      "indexes": [
+        {
+          "name": "idx_sn_station_time",
+          "columns": [
+            "serial_number",
+            "station_id",
+            "started_at"
+          ],
+          "unique": false
+        }
+      ],
+      "foreignKeys": [],
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "VARCHAR(36)",
+          "nullable": false,
+          "description": "应用创建的本次测试唯一标识",
+          "unit": "—"
+        },
+        {
+          "name": "serial_number",
+          "type": "VARCHAR(48)",
+          "nullable": false,
+          "description": "被测件条码",
+          "unit": "—"
+        },
+        {
+          "name": "station_id",
+          "type": "VARCHAR(32)",
+          "nullable": false,
+          "description": "工站标识",
+          "unit": "—"
+        },
+        {
+          "name": "started_at",
+          "type": "DATETIME",
+          "nullable": false,
+          "description": "开始时间（UTC）",
+          "unit": "—"
+        },
+        {
+          "name": "finished_at",
+          "type": "DATETIME",
+          "nullable": true,
+          "description": "结束时间（UTC），进行中留空",
+          "unit": "—"
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR(12)",
+          "nullable": false,
+          "description": "状态为 RUNNING、PASS、FAIL 或 ERROR",
+          "unit": "—"
+        }
+      ]
+    },
+    {
+      "name": "step_result",
+      "description": "每次工站测试的逐步骤记录；本例每步在一次尝试中执行一次。",
+      "primaryKey": [
+        "run_id",
+        "step_id"
+      ],
+      "indexes": [],
+      "foreignKeys": [
+        {
+          "columns": [
+            "run_id"
+          ],
+          "table": "test_run",
+          "references": [
+            "run_id"
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "VARCHAR(36)",
+          "nullable": false,
+          "description": "所属工站测试尝试",
+          "unit": "—"
+        },
+        {
+          "name": "step_id",
+          "type": "VARCHAR(32)",
+          "nullable": false,
+          "description": "项目内稳定的测试步骤标识",
+          "unit": "—"
+        },
+        {
+          "name": "measured_ma",
+          "type": "DECIMAL(12,6)",
+          "nullable": true,
+          "description": "电流表的原始读数，非电流步骤或无读数时留空",
+          "unit": "mA"
+        },
+        {
+          "name": "observed_text",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "description": "版本响应或光学探头观察结果",
+          "unit": "—"
+        },
+        {
+          "name": "elapsed_ms",
+          "type": "INT",
+          "nullable": true,
+          "description": "从按键动作到有效光学边沿的经过时间，无边沿时留空",
+          "unit": "ms"
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR(12)",
+          "nullable": false,
+          "description": "本步骤结果为 PASS、FAIL 或 ERROR",
+          "unit": "—"
+        },
+        {
+          "name": "failure_code",
+          "type": "VARCHAR(32)",
+          "nullable": true,
+          "description": "NG 或异常时的故障码，PASS 时留空",
+          "unit": "—"
+        }
+      ]
+    }
+  ]
+}
